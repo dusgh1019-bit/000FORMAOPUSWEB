@@ -54,7 +54,21 @@
 #fo-page-motion.is-leaving .fo-motion-mask:before,#fo-page-motion.is-leaving .fo-motion-mask:after{animation:none!important;content:none!important}
 #fo-page-motion.is-leaving .fo-motion-grid,#fo-page-motion.is-leaving .fo-motion-line{opacity:0!important;animation:none!important}
 @keyframes fo-page-exit{0%{opacity:0;clip-path:inset(0 100% 0 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+/* Content choreography from ENTRY LAB scene-info, limited to direct <main> elements.
+   No wrapper is inserted, so existing CSS layout, PARVUS gallery and breadcrumbs survive. */
+body[data-fo-motion-family="GREA"] > #fo-page-motion.is-entering ~ main,
+body[data-fo-motion-family="MACHINA"] > #fo-page-motion.is-entering ~ main,
+body[data-fo-motion-family="HISTORY"] > #fo-page-motion.is-entering ~ main,
+body[data-fo-motion-family="CAD"] > #fo-page-motion.is-entering ~ main {
+  animation:fo-content-arrive .85s cubic-bezier(.12,.7,.22,1) both;
+}
+body[data-fo-motion-family="UTILITY"] > #fo-page-motion.is-entering ~ main {
+  animation:fo-editorial-arrive .85s cubic-bezier(.19,.8,.22,1) both;
+}
+@keyframes fo-content-arrive {0%,35%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:none}}
+@keyframes fo-editorial-arrive {0%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-18px)}65%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:1;clip-path:none;transform:none}}
 @media(prefers-reduced-motion:reduce){
+ body[data-fo-motion-family] > #fo-page-motion.is-entering ~ main{animation-duration:1ms!important;transform:none!important;}
  #fo-page-motion *{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
  #fo-page-motion.is-leaving .fo-motion-mask{animation-duration:1ms!important}
 }
