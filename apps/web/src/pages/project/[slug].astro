@@ -4,5 +4,43 @@ import CleanWip from '../../components/CleanWip.astro';
 import { projectItems } from '../../data/catalog';
 export function getStaticPaths(){return projectItems.filter(x=>x.slug!=='history').map(x=>({params:{slug:x.slug},props:{name:x.title}}));}
 const {name}=Astro.props;
+const fromParvus = ['domus','persona','armatura','vecta'].includes(String(Astro.params.slug));
 ---
-<BaseLayout title={`${name} — FORMA OPUS`} bodyClass="fo-clean-body"><CleanWip project={name} /></BaseLayout>
+<BaseLayout title={`${name} — FORMA OPUS`} bodyClass="fo-clean-body">
+  {fromParvus && <a id="fo-return-to-parvus" href="/parvus" aria-label="Return to PARVUS gallery">← PARVUS / PROJECT INDEX</a>}
+  <CleanWip project={name} backHref={fromParvus ? '/parvus' : '/projects'} backLabel={fromParvus ? 'PARVUS' : 'PROJECTS'} />
+  {fromParvus && <script is:inline>
+    (() => {
+      const link = document.getElementById('fo-return-to-parvus');
+      if (!link) return;
+      let departing = false;
+      link.addEventListener('click', (event) => {
+        if (departing || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+            event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        departing = true;
+        const veil = document.createElement('div');
+        veil.setAttribute('aria-hidden','true');
+        Object.assign(veil.style, {
+          position:'fixed', inset:'0', zIndex:'10000', pointerEvents:'none',
+          background:'#0a0d13', opacity:'0'
+        });
+        document.body.appendChild(veil);
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const fade = veil.animate([{opacity:0},{opacity:1}], {
+          duration: reduce ? 1 : 360, easing:'cubic-bezier(.26,.7,.2,1)', fill:'forwards'
+        });
+        const go = () => location.assign('/parvus');
+        void fade.finished.then(go, go);
+      });
+    })();
+  </script>}
+  <style is:global>
+    #fo-return-to-parvus { position:fixed; left:clamp(16px,4vw,70px); top:clamp(16px,2.5vw,32px);
+      z-index:9900; display:inline-flex; align-items:center; min-height:44px; padding:0 14px;
+      color:#222; background:rgba(255,255,255,.9); border:1px solid #dedede; border-radius:30px;
+      font:650 11px/1.3 Arial,sans-serif; letter-spacing:.08em; text-decoration:none; }
+    #fo-return-to-parvus:hover, #fo-return-to-parvus:focus-visible { background:#f3eee6; outline-offset:3px; }
+    @media(max-width:650px){ #fo-return-to-parvus{font-size:9px; max-width:52vw; letter-spacing:.03em;} }
+  </style>
+</BaseLayout>
