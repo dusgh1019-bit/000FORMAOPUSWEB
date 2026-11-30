@@ -1,0 +1,60 @@
+/* FORMA OPUS | ENTRY LAB v1 -- approved seven-family motion, real page adapter.
+   Source study: FORMA_OPUS_ALL_PAGE_ENTRY_LAB_20261130.zip (2026-11-30).
+   Effects are isolated in this pointer-transparent overlay and never replace page content.
+*/
+#fo-page-motion{position:fixed;inset:0;z-index:9500;pointer-events:none;overflow:hidden;isolation:isolate;opacity:1;--fo-motion-color:#111210;--fo-motion-accent:#e7e4dd}
+#fo-page-motion[hidden]{display:none!important}
+#fo-page-motion .fo-motion-mask,#fo-page-motion .fo-motion-grid,#fo-page-motion .fo-motion-line{position:absolute;inset:0;pointer-events:none}
+#fo-page-motion .fo-motion-mask{z-index:2;color:var(--fo-motion-color)}
+#fo-page-motion .fo-motion-mask:before,#fo-page-motion .fo-motion-mask:after{content:"";position:absolute;display:block;background:currentColor}
+#fo-page-motion .fo-motion-grid{z-index:1;opacity:0;background-size:48px 48px;background-image:linear-gradient(#81878c20 1px,transparent 1px),linear-gradient(90deg,#81878c20 1px,transparent 1px)}
+#fo-page-motion .fo-motion-line{z-index:3;opacity:0}
+#fo-page-motion[data-fo-family="ROOT"]{--fo-motion-color:#050505;--fo-motion-accent:#f4f1eb}
+#fo-page-motion[data-fo-family="GREA"]{--fo-motion-color:#dae1d5;--fo-motion-accent:#10120f}
+#fo-page-motion[data-fo-family="PARVUS"]{--fo-motion-color:#12272e;--fo-motion-accent:#f3eee6}
+#fo-page-motion[data-fo-family="MACHINA"]{--fo-motion-color:#d8e3e3;--fo-motion-accent:#20364a}
+#fo-page-motion[data-fo-family="HISTORY"]{--fo-motion-color:#d7d0c3;--fo-motion-accent:#111210}
+#fo-page-motion[data-fo-family="CAD"]{--fo-motion-color:#c2d0cb;--fo-motion-accent:#1c1d1b}
+#fo-page-motion[data-fo-family="UTILITY"]{--fo-motion-color:#e7e4dd;--fo-motion-accent:#111210}
+/* ROOT: the existing random DRIFT/AXIS/ORBIT intro is the primary entry. This is intentionally light. */
+#fo-page-motion.is-entering[data-fo-family="ROOT"] .fo-motion-line{background:linear-gradient(90deg,transparent 4%,#e7e4dd66 50%,transparent 96%);height:1px;top:50%;bottom:auto;animation:fo-root-arrive .85s ease both}
+@keyframes fo-root-arrive{0%{opacity:0;transform:translateY(25px) scaleX(.5)}55%{opacity:.5;transform:translateY(0) scaleX(1)}100%{opacity:0;transform:none}}
+/* GREA: split industrial shutters. Directly adapted from ENTRY LAB's industrialLeft/Right. */
+#fo-page-motion.is-entering[data-fo-family="GREA"] .fo-motion-mask:before{inset:0 50% 0 0;animation:fo-industrial-left .85s cubic-bezier(.7,.04,.15,1) both}
+#fo-page-motion.is-entering[data-fo-family="GREA"] .fo-motion-mask:after{inset:0 0 0 50%;animation:fo-industrial-right .85s cubic-bezier(.7,.04,.15,1) both}
+@keyframes fo-industrial-left{0%{transform:translateX(-110%)}45%,55%{transform:translateX(0)}100%{transform:translateX(-110%)}}
+@keyframes fo-industrial-right{0%{transform:translateX(110%)}45%,55%{transform:translateX(0)}100%{transform:translateX(110%)}}
+/* PARVUS: narrow specimen aperture, revealing the pre-existing five animated studies. */
+#fo-page-motion.is-entering[data-fo-family="PARVUS"] .fo-motion-mask{opacity:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 20%,#12272e 21%,#12272e 99%);animation:fo-specimen-lens .85s ease both}
+@keyframes fo-specimen-lens{0%{clip-path:circle(80% at 50% 50%);opacity:1}42%{clip-path:circle(6% at 50% 50%);opacity:1}100%{clip-path:circle(0% at 50% 50%);opacity:0}}
+/* MACHINA: calibrated grid and measured scan, not an additional gallery animation. */
+#fo-page-motion.is-entering[data-fo-family="MACHINA"] .fo-motion-mask{background:repeating-linear-gradient(90deg,#1a2826 0,#1a2826 1px,transparent 1px,transparent 34px);animation:fo-calibration .85s steps(10,end) both}
+#fo-page-motion.is-entering[data-fo-family="MACHINA"] .fo-motion-mask:before{inset:0;background:#d8e3e3;transform-origin:left;animation:fo-calibration-fill .85s ease both}
+#fo-page-motion.is-entering[data-fo-family="MACHINA"] .fo-motion-grid{animation:fo-grid-reveal .85s ease both}
+@keyframes fo-calibration{0%{opacity:.15;transform:translateY(-100%)}44%{opacity:.9;transform:translateY(0)}100%{opacity:0;transform:translateY(100%)}}
+@keyframes fo-calibration-fill{0%{transform:scaleX(0)}40%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes fo-grid-reveal{0%{opacity:0}45%{opacity:.7}100%{opacity:0}}
+/* HISTORY: chronological intersection lines. */
+#fo-page-motion.is-entering[data-fo-family="HISTORY"] .fo-motion-mask:before{width:2px;top:0;bottom:0;left:50%;animation:fo-timeline-vertical .85s cubic-bezier(.28,.67,.31,1) both}
+#fo-page-motion.is-entering[data-fo-family="HISTORY"] .fo-motion-mask:after{height:2px;top:50%;left:0;right:0;animation:fo-timeline-horizontal .85s cubic-bezier(.28,.67,.31,1) both}
+@keyframes fo-timeline-vertical{0%{transform:scaleY(0)}55%{transform:scaleY(1)}100%{opacity:0}}
+@keyframes fo-timeline-horizontal{0%{transform:scaleX(0)}55%{transform:scaleX(1)}100%{opacity:0}}
+/* CAD: deliberate line-drawing frame. */
+#fo-page-motion.is-entering[data-fo-family="CAD"] .fo-motion-mask{border:2px solid #c2d0cb;animation:fo-blueprint .85s cubic-bezier(.2,.9,.2,1) both}
+#fo-page-motion.is-entering[data-fo-family="CAD"] .fo-motion-mask:before{inset:20% 10%;background:none;border:1px dashed currentColor;animation:fo-draw-outline .85s steps(12,end) both}
+#fo-page-motion.is-entering[data-fo-family="CAD"] .fo-motion-mask:after{left:50%;width:1px;top:0;bottom:0;animation:fo-draw-outline .85s steps(12,end) both}
+#fo-page-motion.is-entering[data-fo-family="CAD"] .fo-motion-grid{animation:fo-grid-reveal .85s ease both}
+@keyframes fo-blueprint{0%{opacity:0;clip-path:inset(0 100% 0 0)}48%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 0)}}
+@keyframes fo-draw-outline{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+/* UTILITY: the editorial-cut language, not a full-screen opaque takeover. */
+#fo-page-motion.is-entering[data-fo-family="UTILITY"] .fo-motion-mask{background:linear-gradient(90deg,#111210e8,#111210b8);animation:fo-utility-cut .85s cubic-bezier(.19,.8,.22,1) both}
+@keyframes fo-utility-cut{0%{opacity:.8;clip-path:inset(0 100% 0 0);transform:translateX(-18px)}65%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 0);transform:none}}
+/* Exit is short, shared and bounded. The arrival after navigation uses destination's own family. */
+#fo-page-motion.is-leaving .fo-motion-mask{background:var(--fo-motion-accent);animation:fo-page-exit .27s cubic-bezier(.36,.0,.54,1) both}
+#fo-page-motion.is-leaving .fo-motion-mask:before,#fo-page-motion.is-leaving .fo-motion-mask:after{animation:none!important;content:none!important}
+#fo-page-motion.is-leaving .fo-motion-grid,#fo-page-motion.is-leaving .fo-motion-line{opacity:0!important;animation:none!important}
+@keyframes fo-page-exit{0%{opacity:0;clip-path:inset(0 100% 0 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+@media(prefers-reduced-motion:reduce){
+ #fo-page-motion *{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+ #fo-page-motion.is-leaving .fo-motion-mask{animation-duration:1ms!important}
+}
