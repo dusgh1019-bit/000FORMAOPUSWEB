@@ -91,6 +91,33 @@ const academia = scenes.find((scene) => scene.id === 'academia')!;
     }
 
     mountRootSceneController(root);
+    // WORKS -> PARVUS only. Native navigation remains unchanged for the other 34 routes.
+    let parvusLeaving = false;
+    root.addEventListener('click', (event) => {
+      if (parvusLeaving || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const link = target?.closest('a[href]') as HTMLAnchorElement | null;
+      if (!link || link.getAttribute('target') === '_blank' || link.hasAttribute('download')) return;
+      const destination = new URL(link.href, location.href);
+      if (destination.origin !== location.origin || destination.pathname.replace(/\/$/, '') !== '/parvus') return;
+      event.preventDefault();
+      parvusLeaving = true;
+      const curtain = document.createElement('div');
+      curtain.setAttribute('aria-hidden', 'true');
+      Object.assign(curtain.style, {
+        position: 'fixed', inset: '0', zIndex: '100000', background: '#0a0d13',
+        pointerEvents: 'none', opacity: '0'
+      });
+      document.body.appendChild(curtain);
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const exit = curtain.animate([{opacity: 0}, {opacity: 1}], {
+        duration: reduced ? 1 : 380, easing: 'cubic-bezier(.3,0,.6,1)', fill: 'forwards'
+      });
+      const proceed = () => location.assign(destination.href);
+      void exit.finished.then(proceed, proceed);
+    });
+
     const overlay = root.querySelector<HTMLElement>('[data-fo-intro-overlay]');
     const frame = root.querySelector<HTMLIFrameElement>('[data-fo-intro-frame]');
     if (root.dataset.rootState === 'brands') overlay?.remove();
