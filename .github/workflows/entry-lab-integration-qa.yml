@@ -31,3 +31,12 @@ jobs:
           pnpm check:migration
       - name: Build approved Astro site with ENTRY LAB adapter
         run: pnpm build
+      - name: Verify built ENTRY LAB SSR motion markers and assets
+        run: node scripts/check-entry-lab-built.mjs
+      - name: Preserve compiled Astro preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: forma-opus-entry-lab-astro-dist
+          path: apps/web/dist/
+          if-no-files-found: error
+          retention-days: 7
