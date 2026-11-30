@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><title>FORMA OPUS | ENTRY STUDY 02 — AXIS</title>
+<style>
+:root{color-scheme:dark;--bg:#050505;--fg:#f5f5f5;--muted:#888;--line:#343434;--faded:#555;--speed:1}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:Arial,Helvetica,sans-serif}
+button{font:inherit;color:inherit}button:focus-visible,[tabindex]:focus-visible{outline:2px solid #eee;outline-offset:7px}
+#screen{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 50%,#111 0,#070707 40%,#030303 80%);overflow:hidden;isolation:isolate}
+#screen:after{content:"";position:absolute;inset:-15%;background:repeating-linear-gradient(0deg,transparent,transparent 4px,rgba(255,255,255,.012) 5px);opacity:.35;pointer-events:none}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E")}
+.mark{position:absolute;left:clamp(22px,4vw,64px);top:clamp(20px,4vw,47px);z-index:8;display:flex;align-items:center;gap:12px;letter-spacing:.18em;font-size:10px;font-weight:700;color:#b7b7b7}
+.mark .dot{display:block;width:6px;height:6px;border-radius:50%;background:#ddd;box-shadow:0 0 11px #aaa}
+.context{position:absolute;right:clamp(22px,4vw,64px);top:clamp(20px,4vw,47px);z-index:8;letter-spacing:.18em;font-size:10px;color:#858585}
+.meta{position:absolute;left:clamp(22px,4vw,64px);bottom:clamp(24px,5vw,51px);z-index:8;font-size:10px;letter-spacing:.18em;color:#666}
+.counter{position:absolute;right:clamp(22px,4vw,64px);bottom:clamp(24px,5vw,51px);z-index:8;font-size:10px;letter-spacing:.18em;color:#777}
+#opening{position:absolute;inset:0;display:grid;place-content:center;z-index:4;text-align:center;pointer-events:none;opacity:1;transition:opacity calc(.26s * var(--speed)) ease}
+#opening h1{font-family:Arial Black,Arial,Helvetica,sans-serif;font-size:clamp(34px,7.4vw,105px);letter-spacing:-.07em;font-weight:900;line-height:.97;margin:0 20px;opacity:0;transform:translateY(14px) scale(.975);animation:reveal calc(3s * var(--speed)) cubic-bezier(.25,.6,.17,1) forwards}
+@keyframes reveal{0%{opacity:0;transform:translateY(14px) scale(.975)}100%{opacity:1;transform:translateY(0) scale(1)}}
+#opening p{margin:22px auto 0;font-size:10px;letter-spacing:.45em;color:#777;opacity:0;animation:subreveal calc(3s * var(--speed)) ease forwards}
+@keyframes subreveal{0%,55%{opacity:0}100%{opacity:1}}
+#scene{position:absolute;inset:0;display:grid;place-items:center;z-index:5;opacity:0;transition:opacity .7s ease;pointer-events:none;--px:0px;--py:0px}
+#screen.loading #opening,#screen.aligning #opening,#screen.ready #opening,#screen.entering #opening{opacity:0}
+#screen.loading #scene,#screen.aligning #scene,#screen.ready #scene,#screen.entering #scene{opacity:1}
+#center-stage{position:relative;width:min(74vw,770px);height:min(46vh,380px);min-height:220px;display:grid;place-items:center;transform:translate(var(--px),var(--py));will-change:transform}
+.axis-lines{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
+.axis-lines:before,.axis-lines:after{position:absolute;content:"";background:#555}
+.axis-lines:before{height:1px;width:100%;top:50%;left:0;transform:scaleX(.2);opacity:.5;transition:transform .8s}
+.axis-lines:after{width:1px;height:100%;left:50%;top:0;transform:scaleY(.2);opacity:.5;transition:transform .8s}
+#screen.axis.loading .axis-lines,#screen.axis.aligning .axis-lines{opacity:.7}
+#screen.axis.aligning .axis-lines:before{transform:scaleX(.7)}
+#screen.axis.aligning .axis-lines:after{transform:scaleY(.7)}
+#screen.axis.ready .axis-lines{opacity:.12}
+.orbit-ring{position:absolute;width:min(39vw,270px);height:min(39vw,270px);border:1px solid #444;border-radius:50%;opacity:0;transition:opacity .6s ease,transform 1s ease}
+.orbit-ring.second{width:min(62vw,430px);height:min(62vw,430px);border-color:#222}
+#screen.orbit.loading .orbit-ring,#screen.orbit.aligning .orbit-ring{opacity:.75}
+#screen.orbit.ready .orbit-ring{opacity:.08;transform:scale(.7)}
+.glyph{position:absolute;font-family:Arial Black,Arial,Helvetica,sans-serif;font-weight:900;font-size:clamp(90px,15vw,190px);line-height:1;letter-spacing:-.12em;color:#ededed;display:block;width:1em;height:1em;text-align:center;transform:translate(-50%,-50%);text-shadow:0 0 36px rgba(255,255,255,.06);will-change:left,top,transform,opacity;transition:left calc(.85s * var(--speed)) cubic-bezier(.2,.84,.18,1),top calc(.85s * var(--speed)) cubic-bezier(.2,.84,.18,1),opacity calc(.4s * var(--speed)) ease,filter calc(.85s * var(--speed)) ease}
+#f{left:32%;top:40%}#s{left:68%;top:60%}
+#screen.loading .glyph{animation:floatF calc(3.8s * var(--speed)) ease-in-out infinite alternate}
+#screen.loading #s{animation-name:floatS;animation-duration:calc(4.7s * var(--speed))}
+@keyframes floatF{0%{transform:translate(-50%,-50%) translate(-12px,-18px) rotate(-9deg)}50%{transform:translate(-50%,-50%) translate(10px,8px) rotate(-3deg)}100%{transform:translate(-50%,-50%) translate(-2px,19px) rotate(8deg)}}
+@keyframes floatS{0%{transform:translate(-50%,-50%) translate(10px,19px) rotate(6deg)}50%{transform:translate(-50%,-50%) translate(-14px,-6px) rotate(-4deg)}100%{transform:translate(-50%,-50%) translate(1px,-24px) rotate(11deg)}}
+#screen.axis #f{left:28%;top:29%;color:#f3f3f3}
+#screen.axis #s{left:72%;top:72%;color:#cacaca}
+#screen.axis.loading .glyph{animation-duration:calc(5.2s * var(--speed))}
+#screen.orbit #f{left:26%;top:50%}#screen.orbit #s{left:74%;top:50%}
+#screen.orbit.loading #f{animation:orbitF calc(4.3s * var(--speed)) linear infinite}
+#screen.orbit.loading #s{animation:orbitS calc(4.3s * var(--speed)) linear infinite}
+@keyframes orbitF{from{transform:translate(-50%,-50%) rotate(0deg) translateX(36px) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg) translateX(36px) rotate(-360deg)}}
+@keyframes orbitS{from{transform:translate(-50%,-50%) rotate(180deg) translateX(36px) rotate(-180deg)}to{transform:translate(-50%,-50%) rotate(540deg) translateX(36px) rotate(-540deg)}}
+#screen.aligning .glyph,#screen.ready .glyph,#screen.entering .glyph{animation:none;filter:none;transform:translate(-50%,-50%) rotate(0deg)}
+#screen.aligning #f,#screen.ready #f,#screen.entering #f{left:44%;top:50%}
+#screen.aligning #s,#screen.ready #s,#screen.entering #s{left:58%;top:50%}
+#screen.ready{cursor:pointer}#screen.ready .glyph{cursor:pointer}
+#screen.entering #scene{transform:scale(1.28);opacity:0;transition:transform .7s ease,opacity .55s ease}
+#status{position:absolute;z-index:8;bottom:19%;left:50%;transform:translateX(-50%);width:min(260px,57vw);text-align:center;pointer-events:none}
+#status-line{font-size:10px;letter-spacing:.27em;color:#888;white-space:nowrap}
+.progress{margin:15px auto 0;width:100%;height:1px;background:#333;overflow:hidden}
+.progress span{display:block;width:0;height:100%;background:#bbb;transition:width .18s linear}
+#screen.ready #status-line{color:#e5e5e5}
+#screen.ready .progress{opacity:0}
+#enter{position:absolute;left:50%;top:73%;transform:translate(-50%,8px);z-index:10;border:1px solid #666;padding:15px 32px;background:rgba(14,14,14,.88);letter-spacing:.23em;font-size:10px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s,border-color .2s,background .2s}
+#enter:hover{background:#ebebeb;color:#080808;border-color:#ebebeb}
+#screen.ready #enter{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#screen.entering #enter{opacity:0;pointer-events:none}
+#replay{position:absolute;right:clamp(22px,4vw,64px);top:74px;z-index:10;background:transparent;border:0;color:#666;font-size:10px;letter-spacing:.18em;cursor:pointer}
+#replay:hover{color:#fff}
+#works{position:absolute;inset:0;z-index:20;background:#080808;display:flex;flex-direction:column;justify-content:center;align-items:center;opacity:0;visibility:hidden;transition:opacity .65s,visibility .65s;padding:24px;text-align:center}
+#screen.on-works #works{opacity:1;visibility:visible}
+#works .eyebrow{font-size:10px;color:#888;letter-spacing:.3em}
+#works h2{font-size:clamp(40px,9vw,104px);font-weight:900;letter-spacing:-.07em;margin:15px 0 12px}
+#works p{font-size:13px;letter-spacing:.06em;color:#888;max-width:420px;line-height:1.8}
+#works button{margin-top:34px;border:1px solid #666;padding:13px 25px;cursor:pointer;background:transparent;font-size:11px;letter-spacing:.14em}
+#works button:hover{background:#ddd;color:#111}
+@media(max-width:600px){#center-stage{width:90vw;height:32vh;min-height:180px}.glyph{font-size:clamp(92px,25vw,130px)}#screen.aligning #f,#screen.ready #f,#screen.entering #f{left:39%}#screen.aligning #s,#screen.ready #s,#screen.entering #s{left:61%}#status{bottom:21%}#enter{top:73%;padding:13px 24px}.mark{letter-spacing:.1em}.context{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}#opening h1,#opening p{opacity:1;transform:none}}
+
+/* Astro production embed: keep artwork, remove study-only utilities. */
+#replay,.context,.meta,.counter{display:none!important}
+</style>
+</head>
+<body>
+<main id="screen" class="axis opening" aria-label="FORMA OPUS 진입 애니메이션 스터디">
+ <div id="grain" aria-hidden="true"></div>
+ <div class="mark"><i class="dot" aria-hidden="true"></i> FORMA OPUS</div>
+ <div class="context">ENTRY STUDY / 02 / AXIS</div>
+ <div id="opening" aria-hidden="true"><h1>FORMA OPUS</h1><p>THE FORM OF WHAT IS MADE</p></div>
+ <section id="scene" aria-label="동적 F와 S 타이포그래피" aria-hidden="true"><div id="center-stage">
+ <div class="axis-lines" aria-hidden="true"></div><div class="orbit-ring" aria-hidden="true"></div><div class="orbit-ring second" aria-hidden="true"></div>
+ <span id="f" class="glyph" aria-hidden="true">F</span><span id="s" class="glyph" aria-hidden="true">S</span>
+ </div></section>
+ <div id="status" aria-live="polite"><div id="status-line">INITIALIZING / 000%</div><div class="progress"><span id="bar"></span></div></div>
+ <button type="button" id="enter" aria-label="WORKS 데모 화면으로 진입">ENTER WORKS ↗</button>
+ <button type="button" id="replay" aria-label="애니메이션 처음부터 다시 재생">REPLAY ↻</button>
+ <div class="meta">STRUCTURED MOTION · LIVE INTEGRATION</div><div class="counter">02 / 03</div>
+ <section id="works" aria-label="WORKS 데모 화면" aria-hidden="true"><div class="eyebrow">FORMA OPUS / DEMO ROUTE</div><h2>WORKS</h2><p>진입 동작 확인용 데모 화면입니다.<br>현재 FORMA OPUS 운영 사이트의 실제 WORKS 화면이 아닙니다.</p><button type="button" id="back">← BACK TO INTRO</button></section>
+</main>
+<script>
+(()=>{
+'use strict';
+const root=document.querySelector('#screen');const scene=document.querySelector('#scene');
+const bar=document.querySelector('#bar');const line=document.querySelector('#status-line');
+const enter=document.querySelector('#enter');const replay=document.querySelector('#replay');const back=document.querySelector('#back');const works=document.querySelector('#works');
+const p=new URLSearchParams(location.search);
+const requestedSpeed=Number(p.get('speed'));const speed=Number.isFinite(requestedSpeed)&&requestedSpeed>0?Math.max(.07,Math.min(3,requestedSpeed)):1;
+document.documentElement.style.setProperty('--speed',String(speed));
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INTRO=(reduced?50:3000*speed);const LOAD=(reduced?100:3000*speed);const ALIGN=(reduced?60:950*speed);
+let state='opening',epoch=0, timers=[];let assetsReady=false, introDone=false, loadStarted=false;const external=true; // Astro host provides readiness and WORKS handoff
+function completeAssets(token=epoch){if(token!==epoch||!(state==='opening'||state==='loading'))return false;assetsReady=true;maybeAlign();return true;}
+function maybeAlign(){if(!assetsReady||!introDone||!loadStarted||state!=='loading')return;const e=epoch;transition('aligning');setStatus('ALIGNING / 100%',100);later(()=>{if(epoch!==e)return;transition('ready');setStatus('INTERACT TO ENTER',100)},ALIGN);}
+let hostEnterHandler=null;
+window.entryMotion={completeAssets,getState:()=>state,getEpoch:()=>epoch,setEnterHandler:(handler)=>{hostEnterHandler=handler},completionForCurrentRun:()=>{const token=epoch;return ()=>completeAssets(token)}};let px=0,py=0,tx=0,ty=0;let clock=0;
+function later(fn,delay){const id=setTimeout(fn,delay);timers.push(id)}
+function resetTimers(){for(const t of timers)clearTimeout(t);timers=[];epoch++;}
+function transition(name){state=name;root.classList.remove('opening','loading','aligning','ready','entering');root.classList.add(name);scene.setAttribute('aria-hidden',name==='opening'?'true':'false');enter.disabled=name!=='ready';enter.tabIndex=name==='ready'?0:-1;}
+function setStatus(text,value){line.textContent=text;bar.style.width=value+'%'}
+function animatePointer(){px+=(tx-px)*.065;py+=(ty-py)*.065;scene.style.setProperty('--px',px.toFixed(2)+'px');scene.style.setProperty('--py',py.toFixed(2)+'px');requestAnimationFrame(animatePointer)}
+requestAnimationFrame(animatePointer);
+function start(){resetTimers();assetsReady=false;introDone=false;loadStarted=false;root.classList.remove('on-works');works.setAttribute('aria-hidden','true');transition('opening');setStatus('INITIALIZING / 000%',0);px=py=tx=ty=0;scene.style.setProperty('--px','0px');scene.style.setProperty('--py','0px');const e=epoch;
+ later(()=>{if(epoch!==e)return;introDone=true;loadStarted=true;transition('loading');setStatus('LOADING ASSETS / 000%',0);const begin=performance.now();function progressFrame(){if(epoch!==e||state!=='loading')return;const v=Math.min(99,Math.floor((performance.now()-begin)/LOAD*100));setStatus('LOADING ASSETS / '+String(v).padStart(3,'0')+'%',v);if(v<99)requestAnimationFrame(progressFrame);else if(!assetsReady)setStatus('WAITING FOR ASSETS / 099%',99);}requestAnimationFrame(progressFrame);
+ if(!external)later(()=>{if(epoch===e)completeAssets(e)},LOAD);maybeAlign();
+ },INTRO);
+}
+function openWorks(){if(state!=='ready')return;transition('entering');setStatus('ENTERING WORKS',100);if(external){if(typeof hostEnterHandler==='function')hostEnterHandler();return;}later(()=>{root.classList.add('on-works');works.setAttribute('aria-hidden','false');if(location.hash!=='#/works')history.pushState({fromEntryStudy:true},'',location.pathname+location.search+'#/works');back.focus();},Math.min(680,670*speed));}
+function introFromHistory(){resetTimers();root.classList.remove('on-works');works.setAttribute('aria-hidden','true');transition('ready');setStatus('INTERACT TO ENTER',100);enter.focus({preventScroll:true});}
+root.addEventListener('pointermove',e=>{if(reduced||state==='opening'||state==='entering'||root.classList.contains('on-works'))return;const dx=(e.clientX-innerWidth/2)/Math.max(1,innerWidth/2);const dy=(e.clientY-innerHeight/2)/Math.max(1,innerHeight/2);tx=Math.max(-1,Math.min(1,dx))*12;ty=Math.max(-1,Math.min(1,dy))*8;});
+root.addEventListener('pointerleave',()=>{tx=ty=0});
+root.addEventListener('pointercancel',()=>{tx=ty=0});
+root.addEventListener('pointerup',e=>{if(e.pointerType==='touch')tx=ty=0});
+enter.addEventListener('click',openWorks);
+root.addEventListener('click',e=>{if(state==='ready'&&!e.target.closest('button'))openWorks()});
+replay.addEventListener('click',()=>{if(location.hash==='\#/works')history.replaceState({},'',location.pathname+location.search);start()});
+back.addEventListener('click',()=>{if(location.hash==='#/works'&&history.state?.fromEntryStudy)history.back();else{history.replaceState({},'',location.pathname+location.search);introFromHistory();}});
+window.addEventListener('popstate',()=>{if(location.hash==='#/works'){root.classList.add('on-works');works.setAttribute('aria-hidden','false');}else introFromHistory()});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#/works'&&root.classList.contains('on-works'))introFromHistory()});
+window.addEventListener('keydown',e=>{if(root.classList.contains('on-works'))return;if(e.key==='Enter'||e.key===' '){if(state==='ready'&&document.activeElement!==replay){e.preventDefault();openWorks();}}});
+if(location.hash==='#/works'){introFromHistory();root.classList.add('on-works');works.setAttribute('aria-hidden','false')}else start();
+})();
+</script>
+</body></html>

@@ -1,6 +1,5 @@
 ---
 import SplitPanelScene from '@forma-opus/ui/SplitPanelScene.astro';
-import introHtml from './intro-approved.html?raw';
 import BreadcrumbTrail from '@forma-opus/ui/BreadcrumbTrail.astro';
 import SectionLabel from '@forma-opus/ui/SectionLabel.astro';
 
@@ -23,7 +22,7 @@ const academia = scenes.find((scene) => scene.id === 'academia')!;
     <button type="button" hidden data-enter-root aria-label="Enter WORKS"></button>
   </main>
   <div class="foIntroOverlay" data-fo-intro-overlay>
-    <iframe class="foIntroFrame" data-fo-intro-frame srcdoc={introHtml} title="FORMA OPUS Typography Intro" loading="eager"></iframe>
+    <iframe class="foIntroFrame" data-fo-intro-frame title="FORMA OPUS Typography Intro" loading="eager"></iframe>
   </div>
 
   <main class="rootBrands" data-root-scenes aria-hidden="true">
@@ -56,28 +55,68 @@ const academia = scenes.find((scene) => scene.id === 'academia')!;
 
 <script>
   import { mountRootSceneController } from './scene-controller';
+  import driftHtml from './intro-random/01_DRIFT.html?raw';
+  import axisHtml from './intro-random/02_AXIS.html?raw';
+  import orbitHtml from './intro-random/03_ORBIT.html?raw';
+
+  type Motion = 'DRIFT' | 'AXIS' | 'ORBIT';
+  const variants: { id: Motion; html: string }[] = [
+    { id: 'DRIFT', html: driftHtml },
+    { id: 'AXIS', html: axisHtml },
+    { id: 'ORBIT', html: orbitHtml },
+  ];
+  const lastMotionKey = 'forma-opus-entry-motion-v1';
+  const chooseMotion = () => {
+    let previous: string | null = null;
+    try { previous = localStorage.getItem(lastMotionKey); } catch { /* storage may be disabled */ }
+    const candidates = variants.filter(({ id }) => id !== previous);
+    const selected = candidates[Math.floor(Math.random() * candidates.length)]!;
+    try { localStorage.setItem(lastMotionKey, selected.id); } catch { /* no persistence without storage */ }
+    return selected;
+  };
+
   const root = document.querySelector<HTMLElement>('[data-root-experience]');
   if (root) {
+    // A hard reload / fresh external visit must not inherit the WORKS panel state.
+    // Internal breadcrumbs and ?scene=academia/works still bypass the intro.
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const sameOriginReferrer = (() => {
+      try { return Boolean(document.referrer) && new URL(document.referrer).origin === location.origin; }
+      catch { return false; }
+    })();
+    const deepLinkScene = new URLSearchParams(location.search).has('scene');
+    if (!deepLinkScene && (navigation?.type === 'reload' || !sameOriginReferrer)) {
+      try { sessionStorage.removeItem('forma-opus-root-state'); }
+      catch { /* controller handles browser storage policy */ }
+    }
+
     mountRootSceneController(root);
     const overlay = root.querySelector<HTMLElement>('[data-fo-intro-overlay]');
     const frame = root.querySelector<HTMLIFrameElement>('[data-fo-intro-frame]');
     if (root.dataset.rootState === 'brands') overlay?.remove();
     else if (frame) {
+      const selected = chooseMotion();
+      root.dataset.introMotion = selected.id.toLowerCase();
       const connectIntro = () => {
-        const api = (frame.contentWindow as any)?.FORMA_OPUS_INTRO;
-        if (!api) return;
+        const api = frame.contentWindow?.entryMotion as {
+          setEnterHandler?: (handler: () => void) => void;
+          completionForCurrentRun?: () => () => boolean;
+        } | undefined;
+        if (!api?.setEnterHandler || !api.completionForCurrentRun) return;
         api.setEnterHandler(() => {
           root.querySelector<HTMLButtonElement>('[data-enter-root]')?.click();
           overlay?.classList.add('isDone');
           window.setTimeout(() => overlay?.remove(), 760);
         });
-        Promise.resolve(document.fonts?.ready).then(() => {
-          if (document.readyState === 'complete') api.markReady();
-          else window.addEventListener('load', () => api.markReady(), { once:true });
+        // Epoch-bound completion: a stale ready event cannot complete a restarted animation.
+        const complete = api.completionForCurrentRun();
+        void Promise.resolve(document.fonts?.ready).then(() => {
+          if (document.readyState === 'complete') complete();
+          else window.addEventListener('load', () => complete(), { once: true });
         });
       };
-      if (frame.contentDocument?.readyState === 'complete') connectIntro();
-      else frame.addEventListener('load', connectIntro, { once:true });
+      frame.addEventListener('load', connectIntro, { once: true });
+      frame.srcdoc = selected.html;
     }
   }
 </script>
