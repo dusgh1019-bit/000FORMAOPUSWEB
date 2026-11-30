@@ -1,6 +1,6 @@
 ---
-// RC9 -> approved PARVUS FIVE STATES v2. Self-contained visual study is preserved verbatim.
-// The canonical source is apps/web/public/parvus-five-states-v2.html.
+// Approved FIVE STATES exhibition is reused verbatim from public/parvus-five-states-v2.html.
+// Transitions operate in the host. Never replace the five studies with a generic page animation.
 ---
 <!doctype html>
 <html lang="ko">
@@ -10,30 +10,107 @@
     <meta name="theme-color" content="#0a0d13" />
     <title>PARVUS — FORMA OPUS</title>
     <style is:global>
-      *,*::before,*::after { box-sizing:border-box; }
+      *,*::before,*::after { box-sizing: border-box; }
       html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#0a0d13; }
       .parvus-experience { display:block; width:100vw; height:100svh; height:100dvh; border:0; background:#0a0d13; }
       .parvus-arrival { position:fixed; inset:0; z-index:100; pointer-events:none; background:#0a0d13; opacity:1; }
-      @media (prefers-reduced-motion:reduce) { .parvus-arrival{transition:none} }
+      .parvus-hierarchy { position:fixed; z-index:300; right:clamp(14px,4vw,68px); top:clamp(15px,2.4vw,32px);
+        display:flex; align-items:center; gap:13px; padding:4px 16px; border-radius:100px;
+        border:1px solid rgba(255,255,255,.17); background:rgba(13,21,31,.75);
+        color:#fff; font:650 11px/1.35 Arial,sans-serif; letter-spacing:.11em; backdrop-filter:blur(12px); }
+      .parvus-hierarchy a { color:inherit; text-decoration:none; opacity:.7; min-height:38px; display:inline-flex; align-items:center; }
+      .parvus-hierarchy a:hover,.parvus-hierarchy a:focus-visible,
+      .parvus-hierarchy a[aria-current=page] { opacity:1; }
+      .parvus-hierarchy span { opacity:.3; }
+      @media(max-width:650px){.parvus-hierarchy {top:11px; right:11px; padding:2px 11px; gap:8px; font-size:9px; letter-spacing:.04em}}
+      @media(prefers-reduced-motion:reduce){.parvus-arrival {transition:none!important}}
     </style>
   </head>
   <body>
-    <iframe class="parvus-experience" id="parvus-experience" title="PARVUS interactive exhibition and project index" src="/parvus-five-states-v2.html" allow="fullscreen" loading="eager"></iframe>
+    <nav class="parvus-hierarchy" aria-label="Breadcrumb navigation">
+      <a href="/">FORMA OPUS</a><span aria-hidden="true">/</span>
+      <a href="/?scene=works">WORKS</a><span aria-hidden="true">/</span>
+      <a href="/parvus" id="parvus-current" aria-current="page">PARVUS</a>
+    </nav>
+    <iframe class="parvus-experience" id="parvus-experience"
+      title="PARVUS interactive exhibition and project index"
+      src="/parvus-five-states-v2.html" allow="fullscreen" loading="eager"></iframe>
     <div class="parvus-arrival" id="parvus-arrival" aria-hidden="true"></div>
     <script is:inline>
-      (()=>{
-        const frame=document.getElementById('parvus-experience');
-        const cover=document.getElementById('parvus-arrival');
-        let done=false;
-        function reveal(){
-          if(done)return;done=true;
-          const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-          const a=cover.animate([{opacity:1},{opacity:0}],{duration:reduced?80:620,easing:'cubic-bezier(.22,.6,.18,1)',fill:'forwards'});
-          a.finished.then(()=>cover.remove()).catch(()=>cover.remove());
+      (() => {
+        const frame = document.getElementById('parvus-experience');
+        const cover = document.getElementById('parvus-arrival');
+        const destinations = Object.freeze({
+          'PJT.DOMUS': '/project/domus',
+          'PJT.PERSONA': '/project/persona',
+          'PJT.ARMATURA': '/project/armatura',
+          'PJT.VECTA': '/project/vecta'
+        });
+        let arrived = false;
+        let leaving = false;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const cleanCover = () => { if (!arrived) { arrived = true; cover.remove(); } };
+        function reveal() {
+          if (arrived) return;
+          arrived = true;
+          const fade = cover.animate([{opacity:1},{opacity:0}], {
+            duration: reduced ? 1 : 520,
+            easing: 'cubic-bezier(.22,.6,.18,1)',
+            fill:'forwards'
+          });
+          void fade.finished.then(() => cover.remove(), () => cover.remove());
         }
-        frame.addEventListener('load',()=>requestAnimationFrame(()=>requestAnimationFrame(reveal)),{once:true});
-        // Avoid indefinite masking if a browser prevents the embedded frame from loading.
-        frame.addEventListener('error',()=>{cover.remove();done=true;},{once:true});
+        function leaveForProject(path) {
+          if (leaving) return;
+          leaving = true;
+          // Light ivory bridges the white PARVUS index to the project's white canvas.
+          const curtain = document.createElement('div');
+          curtain.setAttribute('aria-hidden', 'true');
+          Object.assign(curtain.style, {
+            position:'fixed', inset:'0', zIndex:'500', pointerEvents:'none',
+            background:'#f3eee6', clipPath:'inset(0 100% 0 0)'
+          });
+          document.body.appendChild(curtain);
+          const fade = curtain.animate(
+            [{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],
+            {duration:reduced ? 1 : 330, easing:'cubic-bezier(.22,.78,.18,1)', fill:'forwards'}
+          );
+          const go = () => location.assign(path);
+          void fade.finished.then(go, go);
+        }
+        function bridgeProjectLinks() {
+          // This iframe is same-origin. Capture before the standalone study's local-WIP handler
+          // so the parent's real Astro route opens instead of a hash change within the iframe.
+          let doc;
+          try { doc = frame.contentDocument; } catch { return; }
+          if (!doc) return;
+          doc.addEventListener('click', (event) => {
+            if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+                event.ctrlKey || event.shiftKey || event.altKey) return;
+            const link = event.target?.closest?.('#pv-index .pv-index-row[data-project]');
+            if (!link) return;
+            const path = destinations[link.dataset.project];
+            if (!path) return; // Unknown projects are never redirected.
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            leaveForProject(path);
+          }, true);
+        }
+        document.getElementById('parvus-current')?.addEventListener('click', (event) => {
+          try {
+            const api = frame.contentWindow?.PARVUS_FIVE_STATES;
+            if (api && api.getMode() !== 'gallery') {
+              event.preventDefault();
+              api.closeProjects();
+            }
+          } catch { /* navigation fallback retained */ }
+        });
+        frame.addEventListener('load', () => {
+          bridgeProjectLinks();
+          requestAnimationFrame(() => requestAnimationFrame(reveal));
+        }, {once:true});
+        // A failed frame must never permanently mask navigation.
+        frame.addEventListener('error', cleanCover, {once:true});
       })();
     </script>
   </body>
