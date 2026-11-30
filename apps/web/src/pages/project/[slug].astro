@@ -9,7 +9,7 @@ const fromParvus = ['domus','persona','armatura','vecta'].includes(String(Astro.
 <BaseLayout title={`${name} — FORMA OPUS`} bodyClass="fo-clean-body">
   {fromParvus && <a id="fo-return-to-parvus" href="/parvus" aria-label="Return to PARVUS gallery">← PARVUS / PROJECT INDEX</a>}
   <CleanWip project={name} backHref={fromParvus ? '/parvus' : '/projects'} backLabel={fromParvus ? 'PARVUS' : 'PROJECTS'} />
-  {fromParvus && <script is:inline>
+  <script is:inline>
     (() => {
       const link = document.getElementById('fo-return-to-parvus');
       if (!link) return;
@@ -34,7 +34,7 @@ const fromParvus = ['domus','persona','armatura','vecta'].includes(String(Astro.
         void fade.finished.then(go, go);
       });
     })();
-  </script>}
+  </script>
   <style is:global>
     #fo-return-to-parvus { position:fixed; left:clamp(16px,4vw,70px); top:clamp(16px,2.5vw,32px);
       z-index:9900; display:inline-flex; align-items:center; min-height:44px; padding:0 14px;
