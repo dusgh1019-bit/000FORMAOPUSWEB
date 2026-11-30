@@ -6,8 +6,46 @@ import '@forma-opus/ui/ui.css';
 import '@forma-opus/shell/shell.css';
 interface Props { title?: string; description?: string; bodyClass?: string; noindex?: boolean }
 const { title='FORMA OPUS', description='FORMA OPUS — WORKS / ACADEMIA', bodyClass='', noindex=false }=Astro.props;
+// Original ENTRY LAB family-to-route coverage, evaluated per Astro static route.
+const motionPath=(Astro.url.pathname.replace(/\/+$/, '')||'/');
+const motionFamily=motionPath==='/'?'ROOT':
+  motionPath==='/academia/cad'?'CAD':
+  (motionPath==='/academia/history'||motionPath.startsWith('/academia/history/'))?'HISTORY':
+  (motionPath==='/grea'||motionPath.startsWith('/grea/'))?'GREA':
+  (motionPath==='/parvus'||motionPath.startsWith('/parvus/'))?'PARVUS':
+  (motionPath==='/machina'||motionPath.startsWith('/machina/'))?'MACHINA':'UTILITY';
 ---
-<!doctype html><html lang="ko"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="description" content={description}/>{noindex && <meta name="robots" content="noindex,nofollow"/>}<title>{title}</title></head><body class={bodyClass}><slot/><script is:inline>
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="description" content={description}/>{noindex && <meta name="robots" content="noindex,nofollow"/>}<title>{title}</title><link rel="stylesheet" href="/page-entry-motion.css"/></head><body class={bodyClass} data-fo-motion-family={motionFamily}><div id="fo-page-motion" data-fo-family={motionFamily} class="is-entering" aria-hidden="true"><div class="fo-motion-grid"></div><div class="fo-motion-mask"></div><div class="fo-motion-line"></div></div>
+  <nav id="fo-astro-crumbs" aria-label="Breadcrumb navigation" hidden></nav>
+  <slot/>
+  <style is:global>
+   #fo-astro-crumbs{position:fixed;z-index:9000;right:clamp(18px,4vw,76px);top:clamp(16px,2.5vw,33px);display:flex;gap:clamp(7px,1vw,16px);align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 26px);font:650 11px/1.2 Arial,Helvetica,sans-serif;letter-spacing:.11em;color:#111;text-transform:uppercase}
+   #fo-astro-crumbs[hidden]{display:none!important}
+   #fo-astro-crumbs a{text-decoration:none;color:inherit;opacity:.58;min-height:38px;display:inline-flex;align-items:center;white-space:nowrap}
+   #fo-astro-crumbs a:hover,#fo-astro-crumbs a:focus-visible{text-decoration:underline;text-underline-offset:6px;opacity:1;outline-offset:4px}
+   #fo-astro-crumbs a[aria-current=page]{opacity:1;font-weight:850}
+   #fo-astro-crumbs .sep{opacity:.3}
+   @media(max-width:680px){#fo-astro-crumbs{top:15px;right:18px;font-size:9px;letter-spacing:.03em;gap:7px}}
+  </style>
+  <script is:inline>
+    (()=>{
+      const nav=document.getElementById('fo-astro-crumbs'),path=location.pathname;
+      if(!nav||path==='/'||path==='/index.html')return;
+      const works=['FORMA OPUS','WORKS'], acad=['FORMA OPUS','ACADEMIA'];
+      const base=(a)=>a==='ACADEMIA'?[['FORMA OPUS','/'],['ACADEMIA','/?scene=academia']]:[['FORMA OPUS','/'],['WORKS','/?scene=works']];
+      const groups={tela:'GREA',exercitus:'GREA',vestis:'GREA',insignia:'GREA',domus:'PARVUS',persona:'PARVUS',armatura:'PARVUS',vecta:'PARVUS',objects:'MACHINA',systems:'MACHINA',certamen:'CAD',ductus:'CAD',history:'HISTORY'};
+      const seg=path.split('/').filter(Boolean),group=seg[0]||'';
+      let parts;
+      if(group==='grea'||group==='machina'||group==='parvus')parts=[...base('WORKS'),[group.toUpperCase(),'/'+group]];
+      else if(group==='academia')parts=[...base('ACADEMIA'),[String(seg[1]||'ACADEMIA').toUpperCase(),seg[1]?'/academia/'+seg[1]:'/?scene=academia']];
+      else if(group==='project'){const key=seg[1]||'';const par=groups[key]||'PROJECTS';const academy=par==='CAD'||par==='HISTORY';parts=[...base(academy?'ACADEMIA':'WORKS')];if(academy)parts.push(['CAD','/academia/cad']);else if(par!=='PROJECTS')parts.push([par,'/'+par.toLowerCase()]);parts.push([key.toUpperCase().startsWith('PJT.')?key.toUpperCase():(['tela','exercitus','domus','persona','armatura','vecta'].includes(key)?'PJT.'+key.toUpperCase():key.toUpperCase()),path]);}
+      else if(group==='projects')parts=[...base('WORKS'),['PROJECTS','/projects']];
+      else parts=[['FORMA OPUS','/'],[group.toUpperCase(),path]];
+      nav.hidden=false;
+      parts.forEach((pair,i)=>{if(i){const sep=document.createElement('span');sep.className='sep';sep.textContent='/';sep.setAttribute('aria-hidden','true');nav.append(sep);}const a=document.createElement('a');a.textContent=pair[0];a.href=pair[1];if(i===parts.length-1)a.setAttribute('aria-current','page');nav.append(a)});
+    })();
+  </script>
+<script is:inline>
 (() => {
   document.addEventListener('click', (event) => {
     const a = event.target instanceof Element ? event.target.closest('a') : null;
@@ -16,4 +54,4 @@ const { title='FORMA OPUS', description='FORMA OPUS — WORKS / ACADEMIA', bodyC
     if (href === '/' || href.startsWith('/?scene=')) sessionStorage.setItem('forma-opus-root-state','brands');
   });
 })();
-</script></body></html>
+</script><script defer src="/page-entry-motion.js"></script></body></html>
